@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}I2B — {{ title }}{% endblock %}
+{% block content %}
+  <h1>{{ title }}</h1>
+  <div class="card">
+    <p class="muted" style="margin-top:0;">{{ message }}</p>
+    <p class="muted"><a href="/">返回首页</a> · <a href="/trends">趋势列表</a> · <a href="/opportunities">机会列表</a></p>
+  </div>
+{% endblock %}

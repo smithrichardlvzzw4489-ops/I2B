@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% set p = item.payload %}
+{# monetization 若为 list/dict，直接 .get(m) 会触发 unhashable type #}
+{% set m = (p.get("monetization") or "") | string %}
+{% set m_cn = {
+  "subscription": "订阅",
+  "one_time": "一次性购买",
+  "unlock": "一次性解锁",
+  "hybrid": "混合"
+}.get(m, "待评估") %}
+{% block title %}I2B — {{ p.get("name", "机会方向") }}{% endblock %}
+{% block content %}
+  <p class="muted"><a href="/opportunities">← 返回机会列表</a></p>
+  <h1>{{ p.get("name", "") }}</h1>
+  <p class="muted" style="margin-top:0;">
+    本页下半部分展示<strong>数据库中的完整原文</strong>（<code>opportunities</code> / <code>trend_cards</code> 表字段与 <code>payload_json</code> 字符串，与 SQLite 中存储一致；仅做 HTML 转义以便安全显示，不改变字符内容）。
+  </p>
+  <p>
+    <span class="pill">参考分 {{ "%.1f"|format(item.total_score) }}</span>
+    <span class="pill">变现参考：{{ m_cn }}</span>
+  </p>
+
+  <h2>一句话概述</h2>
+  <div class="card"><pre>{{ p.get("one_liner", "") }}</pre></div>
+
+  <h2>系统说明</h2>
+  <div class="card"><pre>{{ p.get("rationale", "") }}</pre></div>
+
+  {% if keywords|length > 0 %}
+    <h2>检索词参考（解码后列表节选）</h2>
+    <div class="card">
+      <p style="margin: 10px 0 0;">
+        {% for w in keywords %}
+          <span class="pill" style="margin: 4px 6px 0 0; display:inline-block;">{{ w }}</span>
+        {% endfor %}
+      </p>
+    </div>
+  {% endif %}
+
+  <h2>关联趋势（导航）</h2>
+  <div class="card">
+    {% if item.trend_rowid %}
+      <p style="margin-top:0;"><a href="/trends/{{ item.trend_rowid }}">打开关联趋势页：/trends/{{ item.trend_rowid }}</a></p>
+    {% else %}
+      <p class="muted">无关联趋势 rowid。</p>
+    {% endif %}
+  </div>
+
+  <h2>一、机会表 <code>opportunities</code> 列数据（逐字段）</h2>
+  <div class="card">
+    {% set rec = item.opportunity_record %}
+    <table>
+      <tbody>
+        <tr><td class="mono" style="width:220px;">rowid</td><td class="mono">{{ rec.rowid }}</td></tr>
+        <tr><td class="mono">id</td><td class="mono">{{ rec.id }}</td></tr>
+        <tr><td class="mono">trend_card_id</td><td class="mono">{{ rec.trend_card_id }}</td></tr>
+        <tr><td class="mono">created_at</td><td class="mono">{{ rec.created_at }}</td></tr>
+        <tr><td class="mono">total_score</td><td class="mono">{{ rec.total_score }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>二、机会 <code>payload_json</code> 原文（与数据库字段逐字一致）</h2>
+  <div class="card"><pre class="json-dump">{{ item.raw_opportunity_payload_json }}</pre></div>
+
+  <h2>三、机会 <code>payload_json</code> 仅换行排版（字段与上文相同）</h2>
+  <div class="card"><pre class="json-dump">{{ opportunity_json_pretty }}</pre></div>
+
+  {% if item.trend_record %}
+    <h2>四、关联趋势表 <code>trend_cards</code> 列数据（逐字段）</h2>
+    <div class="card">
+      {% set tr = item.trend_record %}
+      <table>
+        <tbody>
+          <tr><td class="mono" style="width:220px;">rowid</td><td class="mono">{{ tr.rowid }}</td></tr>
+          <tr><td class="mono">id</td><td class="mono">{{ tr.id }}</td></tr>
+          <tr><td class="mono">created_at</td><td class="mono">{{ tr.created_at }}</td></tr>
+          <tr><td class="mono">total_score</td><td class="mono">{{ tr.total_score }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>五、关联趋势 <code>payload_json</code> 原文（与数据库字段逐字一致）</h2>
+    <div class="card"><pre class="json-dump">{{ item.raw_trend_payload_json }}</pre></div>
+
+    <h2>六、关联趋势 <code>payload_json</code> 仅换行排版</h2>
+    <div class="card"><pre class="json-dump">{{ trend_json_pretty }}</pre></div>
+  {% else %}
+    <h2>四、关联趋势</h2>
+    <div class="card"><p class="muted">无关联趋势记录（子查询未命中）。</p></div>
+  {% endif %}
+{% endblock %}

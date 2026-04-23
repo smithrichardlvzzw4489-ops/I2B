@@ -1,0 +1,16 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      DATA_DIR: /data
+      BEHIND_PROXY: "1"
+      # 上线到自有域名时，建议填写（逗号分隔），并包含 127.0.0.1 以便本机健康检查：
+      # TRUSTED_HOSTS: "yourdomain.com,www.yourdomain.com,127.0.0.1"
+    volumes:
+      - i2b_data:/data
+    restart: unless-stopped
+
+volumes:
+  i2b_data:

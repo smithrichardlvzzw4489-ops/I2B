@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}I2B — 欢迎{% endblock %}
+{% block content %}
+  <h1>欢迎使用趋势看板</h1>
+  <div class="card">
+    <p class="muted">还没有可用的分析数据。请先在电脑本地执行一次数据采集与整理，再回到本页刷新。</p>
+    <pre>pip install -e .
+i2b run</pre>
+    <p class="muted" style="margin-top: 12px;">网站只展示面向阅读的内容，不会显示服务器路径或内部编号。</p>
+  </div>
+{% endblock %}

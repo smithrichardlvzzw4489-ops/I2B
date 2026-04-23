@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% set p = item.payload %}
+{# trigger / window_guess 若为 list/dict，字面量 dict 的 .get(key) 会触发 unhashable type #}
+{% set trig = (p.get("trigger") or "unknown") | string %}
+{% set win = (p.get("window_guess") or "unknown") | string %}
+{% set trig_cn = {
+  "tech": "技术驱动",
+  "platform": "平台生态",
+  "regulation": "监管政策",
+  "culture": "文化与社会行为",
+  "unknown": "暂不明确"
+}.get(trig, "暂不明确") %}
+{% set win_cn = {
+  "early": "偏早期",
+  "mid": "中期",
+  "late": "偏晚期或竞争更激烈",
+  "unknown": "暂不明确"
+}.get(win, "暂不明确") %}
+{% block title %}I2B — {{ p.get("title", "趋势主题") }}{% endblock %}
+{% block content %}
+  <p class="muted"><a href="/trends">← 返回列表</a></p>
+  <h1>{{ p.get("title", "") }}</h1>
+  <p>
+    <span class="pill">综合参考分 {{ "%.1f"|format(item.total_score) }}</span>
+    <span class="pill">触发类型：{{ trig_cn }}</span>
+    <span class="pill">阶段判断：{{ win_cn }}</span>
+  </p>
+
+  <h2>要点摘要</h2>
+  <div class="card"><pre>{{ p.get("summary", "") }}</pre></div>
+
+  <h2>建议的验证方式</h2>
+  <div class="card"><pre>{{ p.get("recommended_probe", "") }}</pre></div>
+
+  <h2>关键假设</h2>
+  <div class="card">
+    <ul>
+      {% for a in p.get("key_assumptions", []) %}
+        <li>{{ a }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <h2>需要警惕的信号</h2>
+  <div class="card">
+    <ul>
+      {% for a in p.get("kill_signals", []) %}
+        <li>{{ a }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <h2>参考来源</h2>
+  <div class="grid" style="grid-template-columns: 1fr 1fr; margin-top: 10px;">
+    <div class="card">
+      <div class="muted" style="margin-bottom: 8px;">偏叙事 / 平台 / 技术侧</div>
+      <ul>
+        {% for L in leading_links %}
+          <li><a href="{{ L.href }}" rel="noopener noreferrer">{{ L.label }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="card">
+      <div class="muted" style="margin-bottom: 8px;">偏用户反馈 / 市场侧</div>
+      <ul>
+        {% for L in lagging_links %}
+          <li><a href="{{ L.href }}" rel="noopener noreferrer">{{ L.label }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <h2>由此衍生的机会方向</h2>
+  <div class="card">
+    {% if related_ops|length == 0 %}
+      <p class="muted" style="margin:0;">当前没有与本主题直接绑定的机会条目。也可前往<a href="/opportunities">机会列表</a>浏览全部。</p>
+    {% else %}
+      <p class="muted" style="margin-top:0;">「机会」更偏产品化落地与变现路径；点标题可查看该机会的独立详情页。</p>
+      <ul style="margin-bottom:0;">
+        {% for op in related_ops %}
+          {% set pp = op.payload %}
+          <li><a href="/opportunities/{{ op.rowid }}">{{ pp.get("name", "") }}</a>（参考分 {{ "%.1f"|format(op.total_score) }}）</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+
+  <h2>维度评分（仅供参考）</h2>
+  {% set score_cn = {
+    "pain": "痛点强度",
+    "subscription_fit": "订阅适配度",
+    "competitor_gap": "差异化空间",
+    "ship_7d": "短期可落地性",
+    "compliance_risk": "合规风险（越高越需谨慎）",
+    "maintenance_cost": "运营成本（越高越需谨慎）",
+    "trend_structural": "趋势结构性",
+    "trend_time_window": "节奏与窗口",
+    "falsifiability": "可验证性",
+    "optionality": "延展潜力"
+  } %}
+  <div class="card">
+    {% set s = p.get("scores") or {} %}
+    {% if s is mapping %}
+    <table>
+      <tbody>
+        {% for k, v in s.items() %}
+          <tr><td class="mono" style="width: 260px;">{{ score_cn.get(k, "其他维度") }}</td><td>{{ "%.1f"|format(v) }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="muted" style="margin:0;">无结构化维度分数字段。</p>
+    {% endif %}
+  </div>
+{% endblock %}

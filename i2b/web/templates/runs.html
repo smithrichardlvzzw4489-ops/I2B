@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}I2B — 整理批次{% endblock %}
+{% block content %}
+  <h1>整理批次</h1>
+  <p class="muted">按时间顺序列出历次信息整理结果（不展示内部技术编号）。</p>
+  <div class="card" style="margin-top: 14px;">
+    <table>
+      <thead><tr><th>开始时间</th><th>结束时间</th><th>摘要</th></tr></thead>
+      <tbody>
+        {% for r in items %}
+          <tr>
+            <td class="mono">{{ r.started_at }}</td>
+            <td class="mono">{{ r.finished_at or "—" }}</td>
+            <td>
+              <ul class="mono" style="margin:0; padding-left: 18px;">
+                {% for k, v in r.counts.items() %}
+                  <li>
+                    {% if k == "signals" %}参考线索总数
+                    {% elif k == "signals_hackernews" %}技术社区线索
+                    {% elif k == "signals_reddit" %}讨论区线索
+                    {% elif k == "signals_rss" %}资讯线索
+                    {% elif k == "clusters" %}主题聚类数
+                    {% elif k == "trend_cards" %}趋势主题数
+                    {% elif k == "opportunities" %}机会方向数
+                    {% else %}其他统计{% endif %}
+                    ：{{ v }}
+                  </li>
+                {% endfor %}
+              </ul>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

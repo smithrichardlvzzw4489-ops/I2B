@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}I2B — 趋势{% endblock %}
+{% block content %}
+  <h1>趋势主题</h1>
+  <div class="card" style="margin-bottom: 14px;">
+    <p class="muted" style="margin-top:0;"><strong>趋势</strong>回答的是「正在发生什么变化」：把多条公开信息聚合成一个可读的主题，并给出证据、假设与需要警惕的信号。</p>
+    <p class="muted" style="margin-bottom:0;"><strong>机会</strong>回答的是「更可能做成什么去验证」：在趋势之上结合变现形态等规则，挑出更值得单独跟进的方向；<a href="/opportunities">去机会列表</a>可查看详情页。</p>
+  </div>
+  <form method="get" action="/trends" class="row" style="margin-top: 10px;">
+    <input type="text" name="q" value="{{ q }}" placeholder="输入关键词筛选…" />
+    <button type="submit">搜索</button>
+  </form>
+
+  <div class="card" style="margin-top: 14px;">
+    <table>
+      <thead><tr><th>分数</th><th>标题</th></tr></thead>
+      <tbody>
+        {% for it in items %}
+          <tr>
+            <td class="score">{{ "%.1f"|format(it.total_score) }}</td>
+            <td><a href="/trends/{{ it.rowid }}">{{ it.payload.get("title", "") }}</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}I2B — 机会{% endblock %}
+{% block content %}
+  <h1>机会方向</h1>
+  <div class="card" style="margin-bottom: 14px;">
+    <p class="muted" style="margin-top:0;"><strong>机会</strong>是在<strong>趋势</strong>之上再往前走一步：给出更偏「产品探针」的名称、概述与变现参考，并可一键回到对应趋势读证据与假设。</p>
+    <p class="muted" style="margin-bottom:0;">点<strong>名称</strong>进入该机会的<strong>详情页</strong>；点「关联趋势」回到证据链更完整的趋势详情。</p>
+  </div>
+  <p class="muted">以下为系统根据公开信息整理后的方向性参考，不构成任何投资建议或承诺。</p>
+  <div class="card" style="margin-top: 14px;">
+    <table>
+      <thead>
+        <tr>
+          <th>参考分</th>
+          <th>名称与概述</th>
+          <th>变现参考</th>
+          <th>关联趋势</th>
+          <th>详情</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for it in items %}
+          {% set p = it.payload %}
+          {% set m = (p.get("monetization") or "") | string %}
+          {% set m_cn = {
+            "subscription": "订阅",
+            "one_time": "一次性购买",
+            "unlock": "一次性解锁",
+            "hybrid": "混合"
+          }.get(m, "待评估") %}
+          <tr>
+            <td class="score">{{ "%.1f"|format(it.total_score) }}</td>
+            <td>
+              <div style="font-weight: 650;"><a href="/opportunities/{{ it.rowid }}">{{ p.get("name", "") }}</a></div>
+              <div class="muted" style="margin-top: 6px;">{{ p.get("one_liner", "") }}</div>
+              <div class="muted" style="margin-top: 8px;">系统已自动评估并排序，仅供阅读参考。</div>
+            </td>
+            <td><span class="pill">{{ m_cn }}</span></td>
+            <td>
+              {% if it.trend_rowid %}
+                <a href="/trends/{{ it.trend_rowid }}">查看关联趋势</a>
+              {% else %}
+                <span class="muted">—</span>
+              {% endif %}
+            </td>
+            <td><a href="/opportunities/{{ it.rowid }}">打开详情</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

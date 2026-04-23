@@ -1,0 +1,1 @@
+recursive-include i2b/web/templates *.html

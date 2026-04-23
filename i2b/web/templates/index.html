@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}I2B — 首页{% endblock %}
+{% block content %}
+  <h1>首页</h1>
+  <p class="muted">以下为当前库中的公开摘要信息。</p>
+
+  <div class="card" style="margin-bottom: 14px;">
+    <h2 style="margin-top:0;">趋势与机会有什么区别？</h2>
+    <p class="muted" style="margin-top:8px;"><strong>趋势</strong>偏「发现与解释」：把多条线索合成主题，呈现摘要、证据、假设与风险信号，适合先建立共识。</p>
+    <p class="muted" style="margin-bottom:0;"><strong>机会</strong>偏「落地与验证」：在趋势之上挑出更值得单独跟进的方向，补充变现参考与检索词等，适合进入产品化讨论。两类内容均支持<strong>独立详情页</strong>：<a href="/trends">趋势列表</a>、<a href="/opportunities">机会列表</a>。</p>
+  </div>
+
+  <div class="grid" style="margin-top: 14px;">
+    <div class="card"><div class="kpi">{{ counts.trend_cards }}<small>趋势主题</small></div></div>
+    <div class="card"><div class="kpi">{{ counts.opportunities }}<small>机会方向</small></div></div>
+    <div class="card"><div class="kpi">{{ counts.raw_signals }}<small>参考线索（条）</small></div></div>
+    <div class="card"><div class="kpi">{{ counts.runs }}<small>整理批次</small></div></div>
+  </div>
+
+  <h2>最近整理批次</h2>
+  <div class="card">
+    {% if runs|length == 0 %}
+      <p class="muted">暂无批次记录。</p>
+    {% else %}
+      <table>
+        <thead><tr><th>开始时间</th><th>结束时间</th><th>摘要</th></tr></thead>
+        <tbody>
+          {% for r in runs %}
+            <tr>
+              <td class="mono">{{ r.started_at }}</td>
+              <td class="mono">{{ r.finished_at or "—" }}</td>
+              <td>
+                <ul class="mono" style="margin:0; padding-left: 18px;">
+                  {% for k, v in r.counts.items() %}
+                    <li>
+                      {% if k == "signals" %}参考线索总数
+                      {% elif k == "signals_hackernews" %}技术社区线索
+                      {% elif k == "signals_reddit" %}讨论区线索
+                      {% elif k == "signals_rss" %}资讯线索
+                      {% elif k == "clusters" %}主题聚类数
+                      {% elif k == "trend_cards" %}趋势主题数
+                      {% elif k == "opportunities" %}机会方向数
+                      {% else %}其他统计{% endif %}
+                      ：{{ v }}
+                    </li>
+                  {% endfor %}
+                </ul>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </div>
+
+  <h2>高分趋势（速览）</h2>
+  <div class="card">
+    {% if top_trends|length == 0 %}
+      <p class="muted">暂无趋势主题。</p>
+    {% else %}
+      <table>
+        <thead><tr><th>分数</th><th>标题</th></tr></thead>
+        <tbody>
+          {% for it in top_trends %}
+            <tr>
+              <td class="score">{{ "%.1f"|format(it.total_score) }}</td>
+              <td><a href="/trends/{{ it.rowid }}">{{ it.payload.get("title", "") }}</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p style="margin: 12px 0 0;" class="muted"><a href="/trends">查看全部趋势 →</a></p>
+    {% endif %}
+  </div>
+{% endblock %}
